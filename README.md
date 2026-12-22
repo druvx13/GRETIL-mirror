@@ -19,6 +19,9 @@ The bash script used to gather the files for this Github archive is:
 # re-fetch all the Unicode files
 wget -np -r --continue --timestamping -l7 -A "*xml","*htm","*xdxf","*txt" http://gretil.sub.uni-goettingen.de/
 ```
+
+To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow runs this script and commits any downloaded changes to the selected branch.
+
 ## Update, July 2025
 Recently, the University of Goettingen created an archive of the GRETIL repository that is expected to be available into the foreseeable future.
 Announcing this development in an [INDOLOGY post of 21 July 2025](https://list.indology.info/pipermail/indology/2025-July/060853.html), Maximilian Mehner said:
