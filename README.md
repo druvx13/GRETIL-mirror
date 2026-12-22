@@ -13,14 +13,14 @@ GRETIL's CSX- and REE- encoded files have been excluded from this mirror.  All f
 
 As far as I understand, all GRETIL files are also available in the [../corpustei](https://github.com/INDOLOGY/GRETIL-mirror/tree/main/gretil.sub.uni-goettingen.de/gretil/corpustei) directory in TEI/XML encoding, with the exception of the _Mahābhārata_.
 
-The bash script used to gather the files for this Github archive is:
+The script used to gather the files for this Github archive is:
 ```bash
-#!/bin/bash -x
-# re-fetch all the Unicode files
-wget -np -r --continue --timestamping -l7 -A "*xml","*htm","*xdxf","*txt" http://gretil.sub.uni-goettingen.de/
+bash ./GRETIL-refresh
 ```
 
-To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow runs this script and commits any downloaded changes to the selected branch.
+The script uses HTTrack to recrawl the site from a clean temporary directory, so it rediscovers links even when the checked-out homepage has not changed. It mirrors Unicode HTML, XML, XDXF, and text files, excluding ZIP, CSX, and REE files.
+
+To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow installs HTTrack, runs this script, and commits any downloaded changes to the selected branch.
 
 ## Update, July 2025
 Recently, the University of Goettingen created an archive of the GRETIL repository that is expected to be available into the foreseeable future.
