@@ -1,3 +1,28 @@
-#!/bin/bash -x
-# re-fetch all the Unicode files
-wget -np -r --continue --timestamping -l7 -A "*xml","*htm","*xdxf","*txt" http://gretil.sub.uni-goettingen.de/
+#!/usr/bin/env bash
+set -euo pipefail
+
+site_url="http://gretil.sub.uni-goettingen.de/"
+mirror_dir="gretil.sub.uni-goettingen.de"
+work_dir="$(mktemp -d)"
+trap 'rm -rf -- "$work_dir"' EXIT
+
+# Crawl into a clean directory so every run rediscovers links, even when the
+# checked-out mirror contains an unchanged homepage.
+httrack "$site_url" \
+  --path "$work_dir" \
+  --structure "%h%p/%n.%t" \
+  --depth=7 \
+  --stay-on-same-address \
+  "-*" \
+  "+*/" \
+  "+*.xml" \
+  "+*.htm" \
+  "+*.html" \
+  "+*.xdxf" \
+  "+*.txt" \
+  "-*.zip" \
+  "-*.csx" \
+  "-*.ree"
+
+mkdir -p "$mirror_dir"
+cp -a "$work_dir/$mirror_dir/." "$mirror_dir/"

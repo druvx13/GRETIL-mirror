@@ -18,6 +18,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install HTTrack
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes httrack
+
       - name: Fetch current GRETIL files
         run: bash ./GRETIL-refresh
 
