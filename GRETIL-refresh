@@ -6,23 +6,24 @@ mirror_dir="gretil.sub.uni-goettingen.de"
 old_mirror_dir="old/$mirror_dir"
 
 if [[ -d "$mirror_dir" ]]; then
-  if [[ -e "$old_mirror_dir" ]]; then
-    rm -rf -- "$mirror_dir"
-  else
+  if [[ ! -e "$old_mirror_dir" ]]; then
     mkdir -p old
     mv -- "$mirror_dir" "$old_mirror_dir"
   fi
 fi
 
-# Start from an empty destination and omit timestamping/continue so Wget never
-# treats the old homepage as current or resumes a partial download.
+mkdir -p -- "$mirror_dir"
+
+# Keep previous downloads so Wget only transfers new or changed files. Use
+# HEAD checks instead of conditional GETs so unchanged HTML is still traversed.
 wget_status=0
 wget \
   --recursive \
+  --page-requisites \
   --no-parent \
   --level=7 \
-  --accept='*.xml,*.htm,*.html,*.xdxf,*.txt' \
-  --reject='*.zip,*.csx,*.ree' \
+  --timestamping \
+  --no-if-modified-since \
   --no-cache \
   --verbose \
   --show-progress \
@@ -32,3 +33,18 @@ wget \
 if (( wget_status != 0 )); then
   echo "::warning::Wget exited with status $wget_status. Keeping successfully downloaded files so the workflow can commit them."
 fi
+
+# GitHub Pages ignores URL query strings when resolving files, while Wget
+# stores them in the local filename (for example, style.css?rnd=132).
+while IFS= read -r -d '' downloaded_file; do
+  clean_file="${downloaded_file%%\?*}"
+  if [[ "$clean_file" != "$downloaded_file" ]]; then
+    if [[ -e "$clean_file" ]]; then
+      rm -- "$downloaded_file"
+    else
+      mv -- "$downloaded_file" "$clean_file"
+    fi
+  fi
+done < <(find "$mirror_dir" -type f -name '*?*' -print0)
+
+bash ./GRETIL-restore-assets

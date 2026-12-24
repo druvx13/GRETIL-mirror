@@ -8,8 +8,7 @@ A newly-developed search interface for GRETIL, provided by Claudius Teodorescu, 
 
 This snapshot has been placed here in Github for stability, traceability and archival security.
 
-GRETIL's zip files have been excluded from this mirror.  
-GRETIL's CSX- and REE- encoded files have been excluded from this mirror.  All files here are Unicode.
+This mirror includes the files linked from GRETIL, including ZIP archives and CSX- and REE-encoded files.
 
 As far as I understand, all GRETIL files are also available in the [../corpustei](https://github.com/INDOLOGY/GRETIL-mirror/tree/main/gretil.sub.uni-goettingen.de/gretil/corpustei) directory in TEI/XML encoding, with the exception of the _Mahābhārata_.
 
@@ -18,7 +17,7 @@ The script used to gather the files for this Github archive is:
 bash ./GRETIL-refresh
 ```
 
-The script moves the existing mirror to `old/` on the first refresh, then uses Wget without timestamping or resume options to crawl from the beginning. Wget prints verbose progress directly to the Actions log. If some URLs fail, successfully downloaded files are kept and committed, with a workflow warning. It mirrors Unicode HTML, XML, XDXF, and text files, excluding ZIP, CSX, and REE files.
+The script moves the original mirror to `old/` on the first refresh, then uses Wget to follow links and fetch every file type, including ZIP archives. It reuses already downloaded files and fetches only new or changed content. Wget prints verbose progress directly to the Actions log. If some URLs fail, successfully downloaded files are kept and committed, with a workflow warning. Missing static assets from the archived snapshot are restored for both refreshes and GitHub Pages deployments.
 
 To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow runs this script and commits the archived and refreshed mirror to the selected branch.
 
