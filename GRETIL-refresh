@@ -16,6 +16,7 @@ fi
 
 # Start from an empty destination and omit timestamping/continue so Wget never
 # treats the old homepage as current or resumes a partial download.
+wget_status=0
 wget \
   --recursive \
   --no-parent \
@@ -26,4 +27,8 @@ wget \
   --verbose \
   --show-progress \
   --progress=dot:giga \
-  "$site_url"
+  "$site_url" || wget_status=$?
+
+if (( wget_status != 0 )); then
+  echo "::warning::Wget exited with status $wget_status. Keeping successfully downloaded files so the workflow can commit them."
+fi
