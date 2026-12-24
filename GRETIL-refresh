@@ -6,9 +6,7 @@ mirror_dir="gretil.sub.uni-goettingen.de"
 old_mirror_dir="old/$mirror_dir"
 
 if [[ -d "$mirror_dir" ]]; then
-  if [[ -e "$old_mirror_dir" ]]; then
-    rm -rf -- "$mirror_dir"
-  else
+  if [[ ! -e "$old_mirror_dir" ]]; then
     mkdir -p old
     mv -- "$mirror_dir" "$old_mirror_dir"
   fi
@@ -16,16 +14,16 @@ fi
 
 mkdir -p -- "$mirror_dir"
 
-# Start from an empty destination and omit timestamping/continue so Wget never
-# treats the old homepage as current or resumes a partial download.
+# Keep previous downloads so Wget only transfers new or changed files. Use
+# HEAD checks instead of conditional GETs so unchanged HTML is still traversed.
 wget_status=0
 wget \
   --recursive \
   --page-requisites \
   --no-parent \
   --level=7 \
-  --accept='*.xml,*.htm,*.html,*.xdxf,*.txt,*.css,*.css?*,*.js,*.png,*.gif,*.jpg,*.jpeg,*.svg,*.ico,*.webp,*.woff,*.woff2,*.ttf,*.otf' \
-  --reject='*.zip,*.csx,*.ree' \
+  --timestamping \
+  --no-if-modified-since \
   --no-cache \
   --verbose \
   --show-progress \
