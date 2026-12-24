@@ -18,9 +18,9 @@ The script used to gather the files for this Github archive is:
 bash ./GRETIL-refresh
 ```
 
-The script uses HTTrack to recrawl the site from a clean temporary directory, so it rediscovers links even when the checked-out homepage has not changed. It mirrors Unicode HTML, XML, XDXF, and text files, excluding ZIP, CSX, and REE files.
+The script moves the existing mirror to `old/` on the first refresh, then uses Wget without timestamping or resume options to crawl from the beginning. Wget prints verbose progress directly to the Actions log. It mirrors Unicode HTML, XML, XDXF, and text files, excluding ZIP, CSX, and REE files.
 
-To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow installs HTTrack, runs this script, and commits any downloaded changes to the selected branch.
+To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow runs this script and commits the archived and refreshed mirror to the selected branch.
 
 ## Update, July 2025
 Recently, the University of Goettingen created an archive of the GRETIL repository that is expected to be available into the foreseeable future.
