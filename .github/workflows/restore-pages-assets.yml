@@ -1,0 +1,61 @@
+name: Restore missing GRETIL Pages assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore missing static assets
+        run: |
+          set -euo pipefail
+
+          site_dir="gretil.sub.uni-goettingen.de"
+          archive_dir="old/$site_dir"
+          assets=(
+            "style.css"
+            "script.js"
+            "i_download.gif"
+            "GAU-SUB_einzeilig_weiss.png"
+          )
+
+          for asset in "${assets[@]}"; do
+            if [[ ! -s "$archive_dir/$asset" ]]; then
+              echo "::error::Archived asset is missing: $archive_dir/$asset"
+              exit 1
+            fi
+            cp -p -- "$archive_dir/$asset" "$site_dir/$asset"
+          done
+
+          mkdir -p "$site_dir/fonts"
+          curl --fail --location --retry 3 --show-error \
+            "https://gretil.sub.uni-goettingen.de/fonts/LinBiolinum_R.woff" \
+            --output "$site_dir/fonts/LinBiolinum_R.woff"
+
+      - name: Set up GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./gretil.sub.uni-goettingen.de
+
+      - name: Deploy repaired site
+        id: deployment
+        uses: actions/deploy-pages@v4
