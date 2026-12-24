@@ -3,26 +3,27 @@ set -euo pipefail
 
 site_url="http://gretil.sub.uni-goettingen.de/"
 mirror_dir="gretil.sub.uni-goettingen.de"
-work_dir="$(mktemp -d)"
-trap 'rm -rf -- "$work_dir"' EXIT
+old_mirror_dir="old/$mirror_dir"
 
-# Crawl into a clean directory so every run rediscovers links, even when the
-# checked-out mirror contains an unchanged homepage.
-httrack "$site_url" \
-  --path "$work_dir" \
-  --structure "%h%p/%n.%t" \
-  --depth=7 \
-  --stay-on-same-address \
-  "-*" \
-  "+*/" \
-  "+*.xml" \
-  "+*.htm" \
-  "+*.html" \
-  "+*.xdxf" \
-  "+*.txt" \
-  "-*.zip" \
-  "-*.csx" \
-  "-*.ree"
+if [[ -d "$mirror_dir" ]]; then
+  if [[ -e "$old_mirror_dir" ]]; then
+    rm -rf -- "$mirror_dir"
+  else
+    mkdir -p old
+    mv -- "$mirror_dir" "$old_mirror_dir"
+  fi
+fi
 
-mkdir -p "$mirror_dir"
-cp -a "$work_dir/$mirror_dir/." "$mirror_dir/"
+# Start from an empty destination and omit timestamping/continue so Wget never
+# treats the old homepage as current or resumes a partial download.
+wget \
+  --recursive \
+  --no-parent \
+  --level=7 \
+  --accept='*.xml,*.htm,*.html,*.xdxf,*.txt' \
+  --reject='*.zip,*.csx,*.ree' \
+  --no-cache \
+  --verbose \
+  --show-progress \
+  --progress=dot:giga \
+  "$site_url"

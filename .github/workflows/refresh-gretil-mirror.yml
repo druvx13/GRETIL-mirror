@@ -18,11 +18,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install HTTrack
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes httrack
-
       - name: Fetch current GRETIL files
         run: bash ./GRETIL-refresh
 
@@ -30,7 +25,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- gretil.sub.uni-goettingen.de
+          git add -- old gretil.sub.uni-goettingen.de
 
           if git diff --cached --quiet; then
             echo "The GRETIL mirror is already up to date."
