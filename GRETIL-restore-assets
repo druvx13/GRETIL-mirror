@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+site_dir="gretil.sub.uni-goettingen.de"
+archive_dir="old/$site_dir"
+
+if [[ ! -d "$archive_dir" || ! -d "$site_dir" ]]; then
+  exit 0
+fi
+
+while IFS= read -r -d '' archived_asset; do
+  relative_path="${archived_asset#"$archive_dir"/}"
+  current_asset="$site_dir/$relative_path"
+
+  if [[ ! -e "$current_asset" ]]; then
+    mkdir -p -- "$(dirname -- "$current_asset")"
+    cp -p -- "$archived_asset" "$current_asset"
+  fi
+done < <(
+  find "$archive_dir" -type f \( \
+    -iname '*.css' -o \
+    -iname '*.js' -o \
+    -iname '*.png' -o \
+    -iname '*.gif' -o \
+    -iname '*.jpg' -o \
+    -iname '*.jpeg' -o \
+    -iname '*.svg' -o \
+    -iname '*.ico' -o \
+    -iname '*.webp' -o \
+    -iname '*.woff' -o \
+    -iname '*.woff2' -o \
+    -iname '*.ttf' -o \
+    -iname '*.otf' \
+  \) -print0
+)

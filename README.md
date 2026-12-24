@@ -18,7 +18,7 @@ The script used to gather the files for this Github archive is:
 bash ./GRETIL-refresh
 ```
 
-The script moves the existing mirror to `old/` on the first refresh, then uses Wget without timestamping or resume options to crawl from the beginning. Wget prints verbose progress directly to the Actions log. If some URLs fail, successfully downloaded files are kept and committed, with a workflow warning. It mirrors Unicode HTML, XML, XDXF, and text files, excluding ZIP, CSX, and REE files.
+The script moves the existing mirror to `old/` on the first refresh, then uses Wget without timestamping or resume options to crawl from the beginning. Wget prints verbose progress directly to the Actions log. If some URLs fail, successfully downloaded files are kept and committed, with a workflow warning. The crawl includes linked page assets such as CSS, JavaScript, images, and fonts, while excluding ZIP, CSX, and REE files. Missing assets from the archived snapshot are restored for both refreshes and GitHub Pages deployments.
 
 To refresh the mirror on GitHub, run **Actions → Refresh GRETIL mirror → Run workflow**. The workflow runs this script and commits the archived and refreshed mirror to the selected branch.
 
